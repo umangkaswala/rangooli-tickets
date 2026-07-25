@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rangooli — Event Tickets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#FBF3E7;
+    --maroon:#6B1E3C;
+    --maroon-deep:#4A1329;
+    --saffron:#E8952A;
+    --teal:#1F6F6F;
+    --gold:#C9A227;
+    --ink:#2B1810;
+    --paper:#FFFDF9;
+    --line: rgba(43,24,16,0.12);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--ivory);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    line-height:1.5;
+  }
+  .display{font-family:'Yatra One', cursive; font-weight:400;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+
+  /* ---------- Rangoli signature pattern ---------- */
+  .rangoli-bg{
+    position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+  }
+  .rangoli-bg svg{position:absolute;}
+  .rangoli-bg .top-left{top:-60px; left:-60px; opacity:0.9;}
+  .rangoli-bg .top-right{top:-40px; right:-90px; opacity:0.55; transform:rotate(15deg);}
+
+  header{
+    position:relative;
+    padding:64px 24px 48px;
+    text-align:center;
+    background: radial-gradient(ellipse at top, #FFF7EA 0%, var(--ivory) 70%);
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+  }
+  .eyebrow{
+    position:relative; z-index:1;
+    display:inline-flex; align-items:center; gap:10px;
+    font-size:13px; letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--teal); font-weight:600; margin-bottom:18px;
+  }
+  .eyebrow::before, .eyebrow::after{
+    content:""; width:24px; height:1px; background:var(--gold);
+  }
+  h1{
+    position:relative; z-index:1;
+    font-size:clamp(2.4rem, 6vw, 4.2rem);
+    margin:0 0 12px;
+    color:var(--maroon);
+  }
+  header p.sub{
+    position:relative; z-index:1;
+    max-width:520px; margin:0 auto; color:#5a4438; font-size:16px;
+  }
+
+  main{max-width:640px; margin:0 auto; padding:48px 20px 96px;}
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:36px clamp(20px,5vw,44px);
+    position:relative;
+  }
+  .card::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:4px;
+    background:linear-gradient(90deg, var(--saffron), var(--maroon), var(--teal), var(--gold));
+  }
+
+  .field{margin-bottom:22px;}
+  label{
+    display:block; font-size:13px; font-weight:600; letter-spacing:0.03em;
+    color:var(--maroon-deep); margin-bottom:7px;
+  }
+  input, select{
+    width:100%; padding:12px 14px; font-size:15px; font-family:inherit;
+    border:1px solid var(--line); border-radius:3px; background:#fff; color:var(--ink);
+  }
+  input:focus, select:focus{
+    outline:none; border-color:var(--teal); box-shadow:0 0 0 3px rgba(31,111,111,0.15);
+  }
+  .row{display:flex; gap:16px;}
+  .row .field{flex:1;}
+
+  .price-line{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding-top:16px; margin-top:6px; border-top:1px dashed var(--line);
+    font-size:14px; color:#5a4438;
+  }
+  .price-line strong{
+    font-size:22px; color:var(--maroon); font-family:'Yatra One', cursive; font-weight:400;
+  }
+
+  button[type="submit"]{
+    width:100%; margin-top:8px; padding:15px; font-size:15px; font-weight:600;
+    letter-spacing:0.02em; color:#fff; background:var(--maroon);
+    border:none; border-radius:3px; cursor:pointer;
+    transition:background 0.15s ease, transform 0.1s ease;
+  }
+  button[type="submit"]:hover{background:var(--maroon-deep);}
+  button[type="submit"]:active{transform:scale(0.99);}
+  button[type="submit"]:disabled{background:#a99; cursor:wait;}
+
+  .note{font-size:12.5px; color:#7a6455; margin-top:14px; line-height:1.5;}
+
+  .error-box{
+    display:none; background:#fdeaea; border:1px solid #e0a8a8; color:#8a2c2c;
+    padding:12px 14px; border-radius:3px; font-size:13.5px; margin-bottom:18px;
+  }
+
+  /* ---------- Confirmation ---------- */
+  #confirmation{display:none;}
+  .ref-badge{
+    text-align:center; padding:28px 20px; margin-bottom:24px;
+    background: radial-gradient(circle at center, #FFF7EA 0%, var(--paper) 75%);
+    border:1px dashed var(--gold); border-radius:6px; position:relative;
+  }
+  .ref-badge .label{font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--teal); font-weight:600;}
+  .ref-badge .ref{font-size:clamp(1.4rem,5vw,2rem); color:var(--maroon); margin-top:8px; letter-spacing:0.02em;}
+
+  .steps{list-style:none; margin:0; padding:0;}
+  .steps li{
+    display:flex; gap:14px; padding:16px 0; border-top:1px solid var(--line);
+  }
+  .steps li:first-child{border-top:none;}
+  .steps .num{
+    flex:none; width:26px; height:26px; border-radius:50%;
+    background:var(--teal); color:#fff; font-size:13px; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .steps .txt strong{display:block; color:var(--maroon-deep); margin-bottom:2px;}
+  .steps .txt{font-size:14px; color:#4a3629;}
+
+  .paypal-btn{
+    display:block; text-align:center; margin-top:20px; padding:14px;
+    background:#0070ba; color:#fff; text-decoration:none; border-radius:3px;
+    font-weight:600; font-size:15px;
+  }
+  .paypal-btn:hover{background:#005c99;}
+
+  footer{
+    text-align:center; padding:32px 20px 48px; color:#8a7565; font-size:13px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="rangoli-bg">
+    <svg class="top-left" width="220" height="220" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="#E8952A" stroke-width="1.5">
+        <circle cx="110" cy="110" r="90"/>
+        <circle cx="110" cy="110" r="60"/>
+        <circle cx="110" cy="110" r="30"/>
+      </g>
+      <g fill="#C9A227">
+        <g id="petals-tl">
+          <path d="M110 20 C118 45 118 55 110 60 C102 55 102 45 110 20 Z"/>
+        </g>
+      </g>
+      <use href="#petals-tl" transform="rotate(45 110 110)"/>
+      <use href="#petals-tl" transform="rotate(90 110 110)"/>
+      <use href="#petals-tl" transform="rotate(135 110 110)"/>
+      <use href="#petals-tl" transform="rotate(180 110 110)"/>
+      <use href="#petals-tl" transform="rotate(225 110 110)"/>
+      <use href="#petals-tl" transform="rotate(270 110 110)"/>
+      <use href="#petals-tl" transform="rotate(315 110 110)"/>
+    </svg>
+    <svg class="top-right" width="260" height="260" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="#6B1E3C" stroke-width="1.5">
+        <circle cx="110" cy="110" r="80"/>
+        <circle cx="110" cy="110" r="45"/>
+      </g>
+      <g fill="#1F6F6F">
+        <g id="petals-tr">
+          <path d="M110 30 C120 50 120 62 110 68 C100 62 100 50 110 30 Z"/>
+        </g>
+      </g>
+      <use href="#petals-tr" transform="rotate(60 110 110)"/>
+      <use href="#petals-tr" transform="rotate(120 110 110)"/>
+      <use href="#petals-tr" transform="rotate(180 110 110)"/>
+      <use href="#petals-tr" transform="rotate(240 110 110)"/>
+      <use href="#petals-tr" transform="rotate(300 110 110)"/>
+    </svg>
+  </div>
+  <div class="eyebrow">Registration Open</div>
+  <h1 class="display" id="eventTitle">Rangooli Live</h1>
+  <p class="sub" id="eventSub">Reserve your seat below. You'll get a personal reference number to use when you pay — keep it, it's your ticket.</p>
+</header>
+
+<main>
+  <div class="card">
+    <div class="error-box" id="errorBox"></div>
+
+    <form id="ticketForm">
+      <div class="field">
+        <label for="name">Full name</label>
+        <input type="text" id="name" required autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" required autocomplete="email">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="ticketType">Ticket type</label>
+          <select id="ticketType"></select>
+        </div>
+        <div class="field">
+          <label for="quantity">Tickets</label>
+          <input type="number" id="quantity" min="1" max="10" value="1" required>
+        </div>
+      </div>
+
+      <div class="price-line">
+        <span>Total due</span>
+        <strong id="totalPrice">€0</strong>
+      </div>
+
+      <button type="submit" id="submitBtn">Reserve my ticket</button>
+      <p class="note">Registering reserves your spot with a reference number. Payment is completed separately via PayPal using that reference — your seat is confirmed once payment is received.</p>
+    </form>
+
+    <div id="confirmation">
+      <div class="ref-badge">
+        <div class="label">Your payment reference</div>
+        <div class="ref mono" id="refNumber">RGL-000000-0000</div>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <div class="num">1</div>
+          <div class="txt"><strong>Open PayPal</strong> using the button below.</div>
+        </li>
+        <li>
+          <div class="num">2</div>
+          <div class="txt"><strong>Enter the total amount</strong> shown for your order (<span id="confTotal">€0</span>).</div>
+        </li>
+        <li>
+          <div class="num">3</div>
+          <div class="txt"><strong>Paste your reference number</strong> into the PayPal note/message field — this is how we match your payment to your reservation.</div>
+        </li>
+      </ol>
+
+      <a href="#" id="paypalLink" class="paypal-btn" target="_blank" rel="noopener">Pay with PayPal →</a>
+      <p class="note">A confirmation email isn't sent automatically — save this reference number. If you don't hear back within a few days of paying, contact the organizer with your reference number.</p>
+    </div>
+  </div>
+</main>
+
+<footer>Rangooli &middot; rangooli.de</footer>
+
+<script>
+/* =========================================================================
+   CONFIGURATION — edit everything in this block before publishing
+   ========================================================================= */
+const CONFIG = {
+  eventTitle: "Rangooli Live",
+  eventSubtitle: "Reserve your seat below. You'll get a personal reference number to use when you pay — keep it, it's your ticket.",
+
+  // Ticket types shown in the dropdown, price in EUR
+  ticketTypes: [
+    { id: "general", label: "General admission", price: 25 },
+    { id: "vip",     label: "VIP",                price: 45 }
+  ],
+
+  // Your PayPal.me username, e.g. "paypal.me/yourname" -> just the "yourname" part
+  paypalMeUsername: "yourname",
+
+  // ---- GitHub storage (private data repo — see README before going live) ----
+  github: {
+    owner: "umangkaswala",
+    repo: "rangooli-tickets-data",   // a PRIVATE repo, separate from the Pages site repo
+    branch: "main",
+    // Fine-grained PAT, scoped ONLY to the data repo above, "Contents: Read and write" — nothing else.
+    // WARNING: this token is visible to anyone who views this page's source or network requests.
+    // Do not reuse this token anywhere else. Rotate it periodically.
+    token: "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"
+  }
+};
+/* ========================================================================= */
+
+const ticketTypeSelect = document.getElementById("ticketType");
+CONFIG.ticketTypes.forEach(t => {
+  const opt = document.createElement("option");
+  opt.value = t.id;
+  opt.textContent = `${t.label} — €${t.price}`;
+  ticketTypeSelect.appendChild(opt);
+});
+
+document.getElementById("eventTitle").textContent = CONFIG.eventTitle;
+document.getElementById("eventSub").textContent = CONFIG.eventSubtitle;
+
+const quantityInput = document.getElementById("quantity");
+const totalPriceEl = document.getElementById("totalPrice");
+
+function currentTotal(){
+  const type = CONFIG.ticketTypes.find(t => t.id === ticketTypeSelect.value) || CONFIG.ticketTypes[0];
+  const qty = Math.max(1, parseInt(quantityInput.value || "1", 10));
+  return type.price * qty;
+}
+function updateTotal(){
+  totalPriceEl.textContent = "€" + currentTotal();
+}
+ticketTypeSelect.addEventListener("change", updateTotal);
+quantityInput.addEventListener("input", updateTotal);
+updateTotal();
+
+function generateReference(){
+  const now = new Date();
+  const datePart = now.toISOString().slice(0,10).replace(/-/g, "");
+  const randomBytes = new Uint8Array(4);
+  crypto.getRandomValues(randomBytes);
+  const randomPart = Array.from(randomBytes).map(b => b.toString(36)).join("").toUpperCase().slice(0,4);
+  return `RGL-${datePart}-${randomPart}`;
+}
+
+function toBase64Unicode(str){
+  return btoa(unescape(encodeURIComponent(str)));
+}
+
+async function commitRegistration(record){
+  const { owner, repo, branch, token } = CONFIG.github;
+  const path = `registrations/${record.reference}.json`;
+  const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+
+  const body = {
+    message: `New registration ${record.reference}`,
+    branch: branch,
+    content: toBase64Unicode(JSON.stringify(record, null, 2))
+  };
+
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: {
+      "Authorization": `Bearer ${token}`,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+  });
+
+  if (!res.ok){
+    const detail = await res.json().catch(() => ({}));
+    throw new Error(detail.message || `GitHub API error (${res.status})`);
+  }
+  return res.json();
+}
+
+const form = document.getElementById("ticketForm");
+const errorBox = document.getElementById("errorBox");
+const submitBtn = document.getElementById("submitBtn");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  errorBox.style.display = "none";
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Reserving...";
+
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const ticketType = ticketTypeSelect.value;
+  const quantity = Math.max(1, parseInt(quantityInput.value || "1", 10));
+  const total = currentTotal();
+  const reference = generateReference();
+
+  const record = {
+    reference,
+    name,
+    email,
+    ticketType,
+    quantity,
+    totalEur: total,
+    paid: false,
+    submittedAt: new Date().toISOString()
+  };
+
+  try {
+    await commitRegistration(record);
+
+    document.getElementById("refNumber").textContent = reference;
+    document.getElementById("confTotal").textContent = "€" + total;
+    document.getElementById("paypalLink").href =
+      `https://paypal.me/${CONFIG.paypalMeUsername}/${total}EUR`;
+
+    form.style.display = "none";
+    document.getElementById("confirmation").style.display = "block";
+  } catch (err){
+    errorBox.textContent = "Something went wrong saving your registration: " + err.message +
+      ". Please try again, or contact the organizer directly.";
+    errorBox.style.display = "block";
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Reserve my ticket";
+  }
+});
+</script>
+</body>
+</html>
